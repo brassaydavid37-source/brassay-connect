@@ -14,7 +14,7 @@ const samples: Listing[] = [
 export default function Home() {
   const [query, setQuery] = useState("");
   const [listings, setListings] = useState<Listing[]>(samples);
-  const [modal, setModal] = useState<"signin" | "signup" | "listing" | null>(null);
+  const [modal, setModal] = useState<"signin" | "signup" | "listing" | "delete" | null>(null);
   const [role, setRole] = useState("customer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,6 +23,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [category, setCategory] = useState("All categories");
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const supabase = getSupabase();
 
   useEffect(() => {
@@ -71,13 +72,37 @@ export default function Home() {
     else { setMessage("Your listing has been submitted for review."); setModal(null); }
   }
 
+
   async function signOut() { if (supabase) await supabase.auth.signOut(); setUser(null); }
+
+  async function deleteAccount() {
+    if (!supabase || !user) return;
+    if (deleteConfirmation !== "DELETE") { setMessage("Type DELETE exactly to confirm."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Your session has expired. Sign in again and retry.");
+      const response = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Account deletion failed.");
+      await supabase.auth.signOut();
+      setUser(null); setModal(null); setDeleteConfirmation("");
+      window.alert("Your BRASSAY CONNECT account has been deleted.");
+      window.location.reload();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Account deletion failed. Please try again.");
+    } finally { setBusy(false); }
+  }
+
 
   return <main>
     <nav className="nav wrap">
       <a className="brand" href="#"><span className="brand-mark">B</span><span>BRASSAY <b>CONNECT</b></span></a>
       <div className="nav-actions">
-        {user ? <><span className="user-email">{user.email}</span><button className="btn btn-quiet" onClick={() => setModal("listing")}>Add listing</button><button className="btn btn-outline" onClick={signOut}>Sign out</button></> : <><button className="btn btn-quiet" onClick={() => {setModal("signin");setMessage("");}}>Sign in</button><button className="btn btn-dark" onClick={() => {setModal("signup");setMessage("");}}>Create account</button></>}
+        {user ? <><span className="user-email">{user.email}</span><button className="btn btn-quiet" onClick={() => setModal("listing")}>Add listing</button><button className="btn btn-outline" onClick={() => {setModal("delete");setDeleteConfirmation("");setMessage("");}}>Delete account</button><button className="btn btn-outline" onClick={signOut}>Sign out</button></> : <><button className="btn btn-quiet" onClick={() => {setModal("signin");setMessage("");}}>Sign in</button><button className="btn btn-dark" onClick={() => {setModal("signup");setMessage("");}}>Create account</button></>}
       </div>
     </nav>
 
@@ -111,7 +136,7 @@ export default function Home() {
     <footer className="wrap footer"><a className="brand" href="#"><span className="brand-mark">B</span><span>BRASSAY <b>CONNECT</b></span></a><span>© {new Date().getFullYear()} BRASSAY STUDIOS. Built for a connected world.</span><span>LOCAL ROOTS. GLOBAL REACH.</span></footer>
 
     {modal && <div className="modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) setModal(null);}}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="modal-close" onClick={() => setModal(null)} aria-label="Close">×</button>
-      {modal === "listing" ? <><div className="eyebrow dark-eyebrow">GROW YOUR REACH</div><h2 id="modal-title">Add a listing</h2><p className="modal-intro">Your listing will be reviewed before it appears publicly.</p><form onSubmit={handleListing} className="auth-form"><label>Listing name<input name="name" required placeholder="Your business or service name"/></label><label>Type<select name="listing_type"><option value="business">Business</option><option value="service">Service</option><option value="professional">Professional</option></select></label><label>Category<input name="category" required placeholder="e.g. Construction, Design, Catering"/></label><div className="form-row"><label>City<input name="city" required placeholder="City"/></label><label>Country<input name="country" required placeholder="Country"/></label></div><label>Description<textarea name="description" required rows={3} placeholder="Tell people what you offer"/></label><button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Submitting..." : "Submit for review"}</button></form></> :
+      {modal === "delete" ? <><div className="eyebrow dark-eyebrow">ACCOUNT SETTINGS</div><h2 id="modal-title">Delete your account?</h2><p className="modal-intro">This permanently removes your BRASSAY CONNECT login, profile and listings linked to your account. This cannot be undone.</p><form className="auth-form" onSubmit={e => { e.preventDefault(); void deleteAccount(); }}><label>Type DELETE to confirm<input value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} required autoComplete="off" placeholder="DELETE" /></label><button className="btn btn-dark submit-btn" disabled={busy || deleteConfirmation !== "DELETE"}>{busy ? "Deleting account..." : "Permanently delete account"}</button><button type="button" className="btn btn-quiet submit-btn" onClick={() => setModal(null)} disabled={busy}>Cancel</button></form></> : modal === "listing" ? <><div className="eyebrow dark-eyebrow">GROW YOUR REACH</div><h2 id="modal-title">Add a listing</h2><p className="modal-intro">Your listing will be reviewed before it appears publicly.</p><form onSubmit={handleListing} className="auth-form"><label>Listing name<input name="name" required placeholder="Your business or service name"/></label><label>Type<select name="listing_type"><option value="business">Business</option><option value="service">Service</option><option value="professional">Professional</option></select></label><label>Category<input name="category" required placeholder="e.g. Construction, Design, Catering"/></label><div className="form-row"><label>City<input name="city" required placeholder="City"/></label><label>Country<input name="country" required placeholder="Country"/></label></div><label>Description<textarea name="description" required rows={3} placeholder="Tell people what you offer"/></label><button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Submitting..." : "Submit for review"}</button></form></> :
       <><div className="eyebrow dark-eyebrow">{modal === "signup" ? "JOIN THE NETWORK" : "WELCOME BACK"}</div><h2 id="modal-title">{modal === "signup" ? "Create your account." : "Sign in to connect."}</h2><p className="modal-intro">{modal === "signup" ? "Choose how you want to use BRASSAY CONNECT." : "Continue to your BRASSAY CONNECT account."}</p><form onSubmit={handleAuth} className="auth-form">
         {modal === "signup" && <><label>Account type<select value={role} onChange={e => setRole(e.target.value)}><option value="customer">Customer</option><option value="business_owner">Business owner</option><option value="independent_worker">Independent worker</option></select></label><label>Full name<input value={fullName} onChange={e => setFullName(e.target.value)} required placeholder="Your full name"/></label></>}
         <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" minLength={6} value={password} onChange={e => setPassword(e.target.value)} required placeholder="At least 6 characters"/></label>
