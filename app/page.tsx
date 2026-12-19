@@ -1,0 +1,124 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { getSupabase } from "@/lib/supabase";
+
+type Listing = { id: string; name: string; category: string; city: string; country: string; description: string; listing_type: string };
+const samples: Listing[] = [
+  { id: "1", name: "Creative & Digital Studio", category: "Design & Technology", city: "Freetown", country: "Sierra Leone", description: "Brand identity, websites and digital support for growing businesses.", listing_type: "business" },
+  { id: "2", name: "Home Repair Professionals", category: "Home Services", city: "Accra", country: "Ghana", description: "Skilled local tradespeople for repairs, maintenance and installations.", listing_type: "service" },
+  { id: "3", name: "Independent Photography", category: "Photography", city: "London", country: "United Kingdom", description: "Portraits, events and commercial photography.", listing_type: "professional" },
+];
+
+export default function Home() {
+  const [query, setQuery] = useState("");
+  const [listings, setListings] = useState<Listing[]>(samples);
+  const [modal, setModal] = useState<"signin" | "signup" | "listing" | null>(null);
+  const [role, setRole] = useState("customer");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [category, setCategory] = useState("All categories");
+  const supabase = getSupabase();
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    supabase.from("listings").select("id,name,category,city,country,description,listing_type").eq("status", "approved").order("created_at", { ascending: false }).limit(60)
+      .then(({ data }) => { if (data?.length) setListings(data as Listing[]); });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  const filtered = useMemo(() => listings.filter(item => {
+    const text = [item.name, item.category, item.city, item.country, item.description].join(" ").toLowerCase();
+    return text.includes(query.toLowerCase()) && (category === "All categories" || item.category === category);
+  }), [listings, query, category]);
+  const categories = ["All categories", ...Array.from(new Set(listings.map(item => item.category)))];
+
+  async function handleAuth(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setMessage("");
+    if (!supabase) { setMessage("Authentication is not connected yet. Add your Supabase project URL and publishable/anon key in Vercel environment variables."); setBusy(false); return; }
+    try {
+      if (modal === "signup") {
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName, account_role: role } } });
+        if (error) throw error;
+        if (data.session) { setUser(data.user); setMessage("Your account is ready. Welcome to BRASSAY CONNECT!"); }
+        else setMessage("Account created. Check your email to confirm your address, then sign in.");
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        setUser(data.user); setMessage("You are signed in.");
+      }
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again."); }
+    finally { setBusy(false); }
+  }
+
+  async function handleListing(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user) { setMessage("Please sign in with your account first."); return; }
+    const form = new FormData(event.currentTarget);
+    setBusy(true); setMessage("");
+    const record = { owner_id: user.id, name: String(form.get("name")), category: String(form.get("category")), city: String(form.get("city")), country: String(form.get("country")), description: String(form.get("description")), listing_type: String(form.get("listing_type")), status: "pending" };
+    const { error } = await supabase.from("listings").insert(record);
+    setBusy(false);
+    if (error) setMessage(error.message);
+    else { setMessage("Your listing has been submitted for review."); setModal(null); }
+  }
+
+  async function signOut() { if (supabase) await supabase.auth.signOut(); setUser(null); }
+
+  return <main>
+    <nav className="nav wrap">
+      <a className="brand" href="#"><span className="brand-mark">B</span><span>BRASSAY <b>CONNECT</b></span></a>
+      <div className="nav-actions">
+        {user ? <><span className="user-email">{user.email}</span><button className="btn btn-quiet" onClick={() => setModal("listing")}>Add listing</button><button className="btn btn-outline" onClick={signOut}>Sign out</button></> : <><button className="btn btn-quiet" onClick={() => {setModal("signin");setMessage("");}}>Sign in</button><button className="btn btn-dark" onClick={() => {setModal("signup");setMessage("");}}>Create account</button></>}
+      </div>
+    </nav>
+
+    <section className="hero">
+      <div className="hero-glow" />
+      <div className="wrap hero-inner">
+        <div className="eyebrow"><span className="live-dot" /> THE WORLD, CONNECTED</div>
+        <h1>Local roots.<br/><em>Global reach.</em></h1>
+        <p className="hero-copy">Find what you need. Anywhere. Discover trusted businesses, services and skilled professionals across countries and cities.</p>
+        <div className="hero-actions"><a className="btn btn-lime" href="#explore">Explore the directory <span>↗</span></a><button className="btn btn-glass" onClick={() => {setModal("signup");setRole("business_owner");}}>List your business</button></div>
+        <div className="hero-foot"><span>🌍 Worldwide directory</span><span>🏪 Business listings</span><span>🧰 Skilled services</span></div>
+      </div>
+      <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
+    </section>
+
+    <section className="wrap directory" id="explore">
+      <div className="section-head"><div><div className="eyebrow dark-eyebrow">DISCOVER OPPORTUNITY</div><h2>Find your people.<br/><em>Find your place.</em></h2></div><p>One connected marketplace for local businesses, independent talent and everyday services — wherever you are.</p></div>
+      <div className="search-panel">
+        <div className="search-input"><span>⌕</span><input aria-label="Search directory" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search business, service, category, city or country..." /></div>
+        <select aria-label="Filter category" value={category} onChange={e => setCategory(e.target.value)}>{categories.map(item => <option key={item}>{item}</option>)}</select>
+      </div>
+      <div className="results-line"><span>{filtered.length} {filtered.length === 1 ? "result" : "results"}</span><span>Showing approved public listings</span></div>
+      <div className="listing-grid">
+        {filtered.map((item, index) => <article className="listing-card" key={item.id}><div className={`card-art art-${index % 3}`}><span>{item.listing_type === "business" ? "BUSINESS" : item.listing_type === "professional" ? "PROFESSIONAL" : "SERVICE"}</span><b>{item.name.slice(0,1).toUpperCase()}</b></div><div className="card-body"><div className="card-category">{item.category}</div><h3>{item.name}</h3><p>{item.description}</p><div className="card-location">⌖ {item.city}, {item.country}</div></div></article>)}
+        {filtered.length === 0 && <div className="empty-state"><div>⌕</div><h3>No matches yet</h3><p>Try another search or category. New listings are being added around the world.</p></div>}
+      </div>
+    </section>
+
+    <section className="join-section"><div className="wrap join-inner"><div><div className="eyebrow">YOUR NEXT CONNECTION STARTS HERE</div><h2>There’s a place<br/>for <em>everyone.</em></h2><p>Whether you’re looking for help, growing a business or sharing your skills, BRASSAY CONNECT brings people together.</p></div><div className="role-grid"><button onClick={() => {setRole("customer");setModal("signup");setMessage("");}}><span>01</span><b>I’m a customer</b><small>Discover and connect with services</small><i>↗</i></button><button onClick={() => {setRole("business_owner");setModal("signup");setMessage("");}}><span>02</span><b>I own a business</b><small>Put your business on the map</small><i>↗</i></button><button onClick={() => {setRole("independent_worker");setModal("signup");setMessage("");}}><span>03</span><b>I’m an independent worker</b><small>Showcase your skills worldwide</small><i>↗</i></button></div></div></section>
+
+    <footer className="wrap footer"><a className="brand" href="#"><span className="brand-mark">B</span><span>BRASSAY <b>CONNECT</b></span></a><span>© {new Date().getFullYear()} BRASSAY STUDIOS. Built for a connected world.</span><span>LOCAL ROOTS. GLOBAL REACH.</span></footer>
+
+    {modal && <div className="modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) setModal(null);}}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="modal-close" onClick={() => setModal(null)} aria-label="Close">×</button>
+      {modal === "listing" ? <><div className="eyebrow dark-eyebrow">GROW YOUR REACH</div><h2 id="modal-title">Add a listing</h2><p className="modal-intro">Your listing will be reviewed before it appears publicly.</p><form onSubmit={handleListing} className="auth-form"><label>Listing name<input name="name" required placeholder="Your business or service name"/></label><label>Type<select name="listing_type"><option value="business">Business</option><option value="service">Service</option><option value="professional">Professional</option></select></label><label>Category<input name="category" required placeholder="e.g. Construction, Design, Catering"/></label><div className="form-row"><label>City<input name="city" required placeholder="City"/></label><label>Country<input name="country" required placeholder="Country"/></label></div><label>Description<textarea name="description" required rows={3} placeholder="Tell people what you offer"/></label><button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Submitting..." : "Submit for review"}</button></form></> :
+      <><div className="eyebrow dark-eyebrow">{modal === "signup" ? "JOIN THE NETWORK" : "WELCOME BACK"}</div><h2 id="modal-title">{modal === "signup" ? "Create your account." : "Sign in to connect."}</h2><p className="modal-intro">{modal === "signup" ? "Choose how you want to use BRASSAY CONNECT." : "Continue to your BRASSAY CONNECT account."}</p><form onSubmit={handleAuth} className="auth-form">
+        {modal === "signup" && <><label>Account type<select value={role} onChange={e => setRole(e.target.value)}><option value="customer">Customer</option><option value="business_owner">Business owner</option><option value="independent_worker">Independent worker</option></select></label><label>Full name<input value={fullName} onChange={e => setFullName(e.target.value)} required placeholder="Your full name"/></label></>}
+        <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" minLength={6} value={password} onChange={e => setPassword(e.target.value)} required placeholder="At least 6 characters"/></label>
+        <button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Please wait..." : modal === "signup" ? "Create account" : "Sign in"}</button>
+      </form><p className="switch-auth">{modal === "signup" ? "Already have an account?" : "New to BRASSAY CONNECT?"} <button onClick={() => {setModal(modal === "signup" ? "signin" : "signup");setMessage("");}}>{modal === "signup" ? "Sign in" : "Create account"}</button></p></>}
+      {message && <div className="form-message" role="status">{message}</div>}
+      {!supabase && <p className="setup-note">Setup needed: connect Supabase in the Vercel project settings to enable live accounts and listings.</p>}
+    </section></div>}
+  </main>;
+}
