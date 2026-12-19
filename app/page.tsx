@@ -5,15 +5,9 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
 
 type Listing = { id: string; name: string; category: string; city: string; country: string; description: string; listing_type: string };
-const samples: Listing[] = [
-  { id: "1", name: "Creative & Digital Studio", category: "Design & Technology", city: "Freetown", country: "Sierra Leone", description: "Brand identity, websites and digital support for growing businesses.", listing_type: "business" },
-  { id: "2", name: "Home Repair Professionals", category: "Home Services", city: "Accra", country: "Ghana", description: "Skilled local tradespeople for repairs, maintenance and installations.", listing_type: "service" },
-  { id: "3", name: "Independent Photography", category: "Photography", city: "London", country: "United Kingdom", description: "Portraits, events and commercial photography.", listing_type: "professional" },
-];
-
 export default function Home() {
   const [query, setQuery] = useState("");
-  const [listings, setListings] = useState<Listing[]>(samples);
+  const [listings, setListings] = useState<Listing[]>([]);
   const [modal, setModal] = useState<"signin" | "signup" | "listing" | "delete" | null>(null);
   const [role, setRole] = useState("customer");
   const [email, setEmail] = useState("");
@@ -30,7 +24,7 @@ export default function Home() {
     if (!supabase) return;
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
-    supabase.from("listings").select("id,name,category,city,country,description,listing_type").eq("status", "approved").order("created_at", { ascending: false }).limit(60)
+    supabase.from("listings").select("id,name:title,category,city,country,description,listing_type").eq("status", "approved").order("created_at", { ascending: false }).limit(60)
       .then(({ data }) => { if (data?.length) setListings(data as Listing[]); });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -65,7 +59,7 @@ export default function Home() {
     if (!supabase || !user) { setMessage("Please sign in with your account first."); return; }
     const form = new FormData(event.currentTarget);
     setBusy(true); setMessage("");
-    const record = { owner_id: user.id, name: String(form.get("name")), category: String(form.get("category")), city: String(form.get("city")), country: String(form.get("country")), description: String(form.get("description")), listing_type: String(form.get("listing_type")), status: "pending" };
+    const record = { owner_id: user.id, title: String(form.get("name")), category: String(form.get("category")), city: String(form.get("city")), country: String(form.get("country")), description: String(form.get("description")), listing_type: String(form.get("listing_type")), status: "pending" };
     const { error } = await supabase.from("listings").insert(record);
     setBusy(false);
     if (error) setMessage(error.message);
