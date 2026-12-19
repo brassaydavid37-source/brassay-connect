@@ -46,7 +46,7 @@ export default function Home() {
     if (!supabase) { setMessage("Authentication is not connected yet. Add your Supabase project URL and publishable/anon key in Vercel environment variables."); setBusy(false); return; }
     try {
       if (modal === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName, account_role: role } } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName, account_role: role }, emailRedirectTo: `${window.location.origin}/` } });
         if (error) throw error;
         if (data.session) { setUser(data.user); setMessage("Your account is ready. Welcome to BRASSAY CONNECT!"); }
         else setMessage("Account created. Check your email to confirm your address, then sign in.");
