@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Legal Center | BRASSAY STUDIOS",
   description: "Terms of Service and Privacy Policies for BRASSAY CONNECT and BRASSAY AI MOVIE MAKER.",
 };
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16, padding: 22, marginTop: 18 }}>
+const Section = ({ title, children, id }: { title: string; children: ReactNode; id?: string }) => (
+  <section id={id} style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16, padding: 22, marginTop: 18 }}>
     <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 12, color: "#111827" }}>{title}</h2>
     <div style={{ color: "#374151", lineHeight: 1.75, fontSize: 15 }}>{children}</div>
   </section>
@@ -39,7 +40,7 @@ export default function LegalCenter() {
           <p><strong>Changes and contact.</strong> We may update these Terms by publishing a revised version and date here. Continued use after an update means you accept the revised Terms where permitted by law. Contact <a href="mailto:brassaystudios@gmail.com">brassaystudios@gmail.com</a> with questions.</p>
         </Section>
 
-        <Section title="2. BRASSAY CONNECT — Privacy Policy">
+        <Section id="connect-privacy" title="2. BRASSAY CONNECT — Privacy Policy">
           <p><strong>Who is responsible.</strong> BRASSAY STUDIOS operates BRASSAY CONNECT. For privacy questions, contact <a href="mailto:brassaystudios@gmail.com">brassaystudios@gmail.com</a>.</p>
           <p><strong>Information that may be processed.</strong> Depending on the features you use, this may include account details such as email address, name and account type; business or service listing details you submit; messages you send to support; and technical information such as device/browser details, IP address, logs and security events. Do not submit sensitive personal information unless a feature specifically requests it and you have a lawful reason to do so.</p>
           <p><strong>How information is used.</strong> Information may be used to create and secure accounts, verify email addresses, display and review directory listings, provide support, prevent abuse, maintain and improve the service, comply with legal obligations and resolve disputes. Public listing fields may be visible to other visitors. Account credentials should be handled by the authentication provider; BRASSAY STUDIOS should not ask you to send your password by email or support message.</p>
@@ -60,7 +61,7 @@ export default function LegalCenter() {
           <p><strong>Updates and contact.</strong> We may revise these Terms by publishing an updated version and date. Continued use after changes means acceptance where permitted by law. Contact <a href="mailto:brassaystudios@gmail.com">brassaystudios@gmail.com</a>.</p>
         </Section>
 
-        <Section title="4. BRASSAY AI MOVIE MAKER — Privacy Policy">
+        <Section id="movie-privacy" title="4. BRASSAY AI MOVIE MAKER — Privacy Policy">
           <p><strong>Information processed.</strong> Depending on features used, BRASSAY AI MOVIE MAKER may process account and contact details; movie ideas, scripts, prompts, project settings and uploaded media; support messages; payment or transaction references from a payment provider; and technical, diagnostic, device and security information. Avoid uploading confidential or sensitive material unless you understand and accept how the selected feature processes it.</p>
           <p><strong>Purposes.</strong> Information may be used to authenticate users, save and restore projects, provide editing or rendering functions, process uploads, manage credits and payments, send service emails, provide support, protect the app, diagnose errors and meet legal obligations. If optional analytics or model-training uses are introduced, they must be accurately disclosed before activation.</p>
           <p><strong>Providers and transfers.</strong> Hosting, database, authentication, storage, email, payment and media-generation providers may process information when their features are enabled. Their processing is subject to their own terms and privacy policies. Information may be processed in other countries. Confirm the current providers, data locations and settings before publishing this Policy.</p>
