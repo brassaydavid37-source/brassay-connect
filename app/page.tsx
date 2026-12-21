@@ -106,7 +106,7 @@ export default function Home() {
         <div className="eyebrow"><span className="live-dot" /> THE WORLD, CONNECTED</div>
         <h1>Local roots.<br/><em>Global reach.</em></h1>
         <p className="hero-copy">Find what you need. Anywhere. Discover trusted businesses, services and skilled professionals across countries and cities.</p>
-        <div className="hero-actions"><a className="btn btn-lime" href="#explore">Explore the directory <span>↗</span></a><button className="btn btn-glass" onClick={() => {setModal("signup");setRole("business_owner");}}>List your business</button></div>
+        <div className="hero-actions"><a className="btn btn-lime" href="#explore">Explore the directory <span>↗</span></a><button className="btn btn-glass" onClick={() => {setModal("signup");setRole("business_owner");}}>List your business</button><a className="btn btn-glass" href="https://nardopay.com/p/brassayaimoviemakercredits" target="_blank" rel="noopener noreferrer">Make a payment <span>↗</span></a></div>
         <div className="hero-foot"><span>🌍 Worldwide directory</span><span>🏪 Business listings</span><span>🧰 Skilled services</span></div>
       </div>
       <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
