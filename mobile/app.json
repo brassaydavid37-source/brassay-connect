@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "BRASSAY CONNECT",
+    "slug": "brassay-connect",
+    "scheme": "brassayconnect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.brassaystudios.connect"
+    },
+    "android": {
+      "package": "com.brassaystudios.connect",
+      "adaptiveIcon": {
+        "backgroundColor": "#101713"
+      }
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
+  }
+}
