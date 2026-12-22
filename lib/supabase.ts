@@ -6,6 +6,15 @@ export function getSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
-  if (!client) client = createClient(url, key);
+  if (!client) {
+    client = createClient(url, key, {
+      auth: {
+        flowType: "pkce",
+        // The callback page exchanges the authorization code explicitly.
+        // Disable automatic URL parsing so it cannot consume the code first.
+        detectSessionInUrl: false,
+      },
+    });
+  }
   return client;
 }
