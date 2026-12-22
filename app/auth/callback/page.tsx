@@ -8,25 +8,43 @@ export default function AuthCallback() {
 
   useEffect(() => {
     let active = true;
+
     async function completeSignIn() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const authError = params.get("error_description") || params.get("error");
+
+      if (authError) {
+        if (active) setMessage(authError);
+        return;
+      }
+
       const supabase = getSupabase();
       if (!supabase) {
         if (active) setMessage("Authentication is not configured. Please return and try again.");
         return;
       }
-      const code = new URLSearchParams(window.location.search).get("code");
+
+      // A previously completed OAuth callback may be revisited without a code.
       if (!code) {
-        const error = new URLSearchParams(window.location.search).get("error_description") || "The sign-in link is missing or expired.";
-        if (active) setMessage(error);
+        const { data, error } = await supabase.auth.getSession();
+        if (!error && data.session) {
+          window.location.replace("/");
+          return;
+        }
+        if (active) setMessage("No active sign-in code was found. Please start Google sign-in again from the BRASSAY CONNECT home page.");
         return;
       }
+
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) {
         if (active) setMessage(error.message);
         return;
       }
+
       window.location.replace("/");
     }
+
     void completeSignIn();
     return () => { active = false; };
   }, []);
