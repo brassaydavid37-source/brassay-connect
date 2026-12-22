@@ -130,7 +130,7 @@ export default function Home() {
       <><div className="eyebrow dark-eyebrow">SECURE SIGN IN</div><h2 id="modal-title">Connect with Google.</h2><p className="modal-intro">Use your Google account to securely join BRASSAY CONNECT. Your account is created automatically the first time you continue.</p><div className="auth-form"><button type="button" className="google-btn" onClick={handleGoogleSignIn} disabled={busy}>
           <svg aria-hidden="true" viewBox="0 0 48 48" width="19" height="19"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.88 13.72 17.45 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.13 7.13-10.21 7.13-17.58Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.27 2.27-6.55 0-12.12-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
           {busy ? "Connecting..." : "Continue with Google"}
-        </button></div></>
+        </button></div></>}
       {message && <div className="form-message" role="status">{message}</div>}
       {!supabase && <p className="setup-note">Setup needed: connect Supabase in the Vercel project settings to enable live accounts and listings.</p>}
     </section></div>}
