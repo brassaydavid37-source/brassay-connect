@@ -27,3 +27,11 @@
   .results-line{gap:10px;flex-wrap:wrap}
   .form-row{grid-template-columns:1fr}
 }
+
+
+/* Google OAuth button */
+.oauth-divider{display:flex;align-items:center;gap:12px;color:#89928a;font-size:9px;font-weight:800;letter-spacing:.14em;margin:3px 0}
+.oauth-divider:before,.oauth-divider:after{content:"";height:1px;background:var(--line);flex:1}
+.google-btn{width:100%;min-height:48px;border:1px solid #dfe4dc;border-radius:9px;background:#fff;color:#26332b;display:flex;align-items:center;justify-content:center;gap:11px;font-size:13px;font-weight:700}
+.google-btn:hover{background:#f7f9f5;border-color:#bfc9bb}
+.google-btn:disabled{opacity:.6;cursor:wait}
