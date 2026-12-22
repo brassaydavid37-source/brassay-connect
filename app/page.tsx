@@ -41,7 +41,6 @@ export default function Home() {
         options: {
           redirectTo: `${window.location.origin}/auth/callback`,
           queryParams: { access_type: "offline", prompt: "select_account" },
-          data: { account_role: role },
         },
       });
       if (error) throw error;
