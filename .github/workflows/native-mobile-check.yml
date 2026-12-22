@@ -1,0 +1,33 @@
+name: BRASSAY CONNECT native app checks
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/native-mobile-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/native-mobile-check.yml"
+  workflow_dispatch:
+
+jobs:
+  expo-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package.json
+      - name: Install mobile dependencies
+        run: npm install
+      - name: Validate Expo app configuration
+        run: npx expo config --json > /tmp/brassay-connect-expo-config.json
+      - name: Type-check native app
+        run: npm run typecheck
