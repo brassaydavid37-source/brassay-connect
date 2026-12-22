@@ -54,6 +54,24 @@ export default function Home() {
     finally { setBusy(false); }
   }
 
+  async function handleGoogleSignIn() {
+    if (!supabase) { setMessage("Authentication is not connected yet. Check the Supabase URL and publishable/anon key in Vercel."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: { access_type: "offline", prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Google sign-in could not start. Please try again.");
+      setBusy(false);
+    }
+  }
+
   async function handleListing(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !user) { setMessage("Please sign in with your account first."); return; }
@@ -135,6 +153,11 @@ export default function Home() {
         {modal === "signup" && <><label>Account type<select value={role} onChange={e => setRole(e.target.value)}><option value="customer">Customer</option><option value="business_owner">Business owner</option><option value="independent_worker">Independent worker</option></select></label><label>Full name<input value={fullName} onChange={e => setFullName(e.target.value)} required placeholder="Your full name"/></label></>}
         <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" minLength={6} value={password} onChange={e => setPassword(e.target.value)} required placeholder="At least 6 characters"/></label>
         <button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Please wait..." : modal === "signup" ? "Create account" : "Sign in"}</button>
+        <div className="oauth-divider"><span>OR CONTINUE WITH</span></div>
+        <button type="button" className="google-btn" onClick={handleGoogleSignIn} disabled={busy}>
+          <svg aria-hidden="true" viewBox="0 0 48 48" width="19" height="19"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.88 13.72 17.45 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.13 7.13-10.21 7.13-17.58Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.27 2.27-6.55 0-12.12-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+          Continue with Google
+        </button>
       </form><p className="switch-auth">{modal === "signup" ? "Already have an account?" : "New to BRASSAY CONNECT?"} <button onClick={() => {setModal(modal === "signup" ? "signin" : "signup");setMessage("");}}>{modal === "signup" ? "Sign in" : "Create account"}</button></p></>}
       {message && <div className="form-message" role="status">{message}</div>}
       {!supabase && <p className="setup-note">Setup needed: connect Supabase in the Vercel project settings to enable live accounts and listings.</p>}
