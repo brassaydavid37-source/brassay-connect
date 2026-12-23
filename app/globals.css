@@ -74,3 +74,11 @@
 .profile-preview b{font-size:13px;color:var(--ink)}
 .profile-preview small,.character-count{font-size:11px;color:var(--muted)}
 .character-count{text-align:right;margin-top:-9px}
+
+
+/* On-device app PIN lock */
+.app-lock-screen{position:fixed;z-index:1000;inset:0;background:#17231df2;display:grid;place-items:center;padding:20px}
+.app-lock-card{width:min(420px,100%);background:#fbfcf8;border-radius:20px;padding:32px;box-shadow:0 24px 90px #0006}
+.app-lock-card h2{font-family:Manrope,sans-serif;font-size:38px;letter-spacing:-.06em;margin:15px 0 8px;color:var(--ink)}
+.app-lock-card>p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 22px}
+.app-lock-card .auth-form input{min-height:52px;text-align:center;letter-spacing:.45em;font-size:22px}
