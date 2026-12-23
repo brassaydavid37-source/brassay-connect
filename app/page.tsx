@@ -87,8 +87,7 @@ export default function Home() {
       const { data, error } = await supabase.auth.updateUser({ data: { ...user.user_metadata, full_name: cleanName, bio: profileBioInput.trim() } });
       if (error) throw error;
       setUser(data.user);
-      setMessage("Your profile has been updated.");
-      setModal(null);
+      setMessage("Your profile has been updated successfully.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Your profile could not be saved. Please try again.");
     } finally { setBusy(false); }
