@@ -334,6 +334,21 @@ export default function Home() {
 
 
   return <main className={!appLockReady || appLocked ? "app-locked" : ""}>
+    {appLockReady && appLocked && <div className="app-lock-screen">
+      <section className="app-lock-card" role="dialog" aria-modal="true" aria-labelledby="app-lock-title">
+        <div className="eyebrow dark-eyebrow">BRASSAY CONNECT SECURITY</div>
+        <h2 id="app-lock-title">App locked.</h2>
+        <p>Enter your six-digit device PIN to continue.</p>
+        <form className="auth-form" onSubmit={event => { event.preventDefault(); void unlockApp(); }}>
+          <label htmlFor="app-unlock-pin">Six-digit PIN</label>
+          <input id="app-unlock-pin" value={unlockPin} onChange={event => setUnlockPin(event.target.value.replace(/\\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="current-password" type="password" maxLength={6} placeholder="••••••" />
+          <button className="btn btn-dark submit-btn" type="submit" disabled={lockBusy || unlockPin.length !== 6}>{lockBusy ? "Unlocking..." : "Unlock BRASSAY CONNECT"}</button>
+        </form>
+        {message && <div className="form-message" role="status">{message}</div>}
+        <button type="button" className="btn btn-quiet submit-btn" onClick={disableAppLock}>Reset device app lock</button>
+        <p className="settings-note">Resetting this on-device lock does not delete your BRASSAY CONNECT account or sign you in.</p>
+      </section>
+    </div>}
     <nav className="nav wrap">
       <a className="brand" href="#"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="17" cy="17" r="12" stroke="currentColor" strokeWidth="1.7"/><path d="M5.5 17h23M17 5c3.1 3.3 4.7 7.3 4.7 12S20.1 25.7 17 29M17 5c-3.1 3.3-4.7 7.3-4.7 12S13.9 25.7 17 29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="17" cy="17" r="3" fill="#c7f36b"/><path d="M17 2.8v3.1M31.2 17h-3.1M17 31.2v-3.1M2.8 17h3.1" stroke="#c7f36b" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span>BRASSAY <b>CONNECT</b></span></a>
       <div className="nav-actions">
