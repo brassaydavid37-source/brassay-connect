@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import RegisterServiceWorker from "./register-service-worker";
 
 export const metadata: Metadata = {
   title: "BRASSAY CONNECT | Local roots. Global reach.",
   description: "Discover businesses, services and skilled professionals around the world.",
   applicationName: "BRASSAY CONNECT",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "BRASSAY CONNECT",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><RegisterServiceWorker />{children}</body></html>;
 }
