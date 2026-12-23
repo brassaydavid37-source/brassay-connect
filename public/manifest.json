@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "BRASSAY CONNECT",
+  "short_name": "BRASSAY",
+  "description": "Local roots. Global reach. Discover businesses, services and skilled professionals around the world.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#101828",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
