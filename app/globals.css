@@ -52,3 +52,13 @@
 .settings-item{padding:14px 0;border-top:1px solid #e8e8e3}
 .settings-item b{display:block;font-size:14px;color:#171813}
 .settings-item p{margin:5px 0 0;color:#73746d;font-size:13px;line-height:1.5}
+
+
+.settings-group{border-top:1px solid #e8e8e3;padding-top:14px;margin-top:8px}
+.settings-group h3{margin:0 0 8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#77786f}
+.settings-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #efefe9;cursor:pointer}
+.settings-toggle span{display:flex;flex-direction:column;gap:4px}
+.settings-toggle b{font-size:14px;color:#171813}
+.settings-toggle small{font-size:12px;line-height:1.4;color:#77786f}
+.settings-toggle input{width:20px;height:20px;accent-color:#20211b;flex:0 0 auto}
+.settings-note{font-size:11px;line-height:1.5;color:#77786f;margin:2px 0 0}
