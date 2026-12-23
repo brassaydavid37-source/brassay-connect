@@ -82,3 +82,5 @@
 .app-lock-card h2{font-family:Manrope,sans-serif;font-size:38px;letter-spacing:-.06em;margin:15px 0 8px;color:var(--ink)}
 .app-lock-card>p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 22px}
 .app-lock-card .auth-form input{min-height:52px;text-align:center;letter-spacing:.45em;font-size:22px}
+
+.app-locked > :not(.app-lock-screen){visibility:hidden}
