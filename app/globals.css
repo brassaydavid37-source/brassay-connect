@@ -47,3 +47,8 @@
 @media(max-width:760px){.account-chip{width:100%;margin:2px 0 6px}.account-details{max-width:calc(100vw - 90px)}}
 
 .field-hint{font-size:10px;font-weight:500;color:#89928a}
+
+
+.settings-item{padding:14px 0;border-top:1px solid #e8e8e3}
+.settings-item b{display:block;font-size:14px;color:#171813}
+.settings-item p{margin:5px 0 0;color:#73746d;font-size:13px;line-height:1.5}
