@@ -8,13 +8,15 @@ type Listing = { id: string; name: string; category: string; city: string; count
 export default function Home() {
   const [query, setQuery] = useState("");
   const [listings, setListings] = useState<Listing[]>([]);
-  const [modal, setModal] = useState<"signin" | "listing" | "delete" | null>(null);
+  const [modal, setModal] = useState<"signin" | "listing" | "delete" | "profile" | null>(null);
   const [role, setRole] = useState("customer");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [category, setCategory] = useState("All categories");
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [profileNameInput, setProfileNameInput] = useState("");
+  const [profileBioInput, setProfileBioInput] = useState("");
   const supabase = getSupabase();
 
   useEffect(() => {
@@ -67,6 +69,31 @@ export default function Home() {
 
   async function signOut() { if (supabase) await supabase.auth.signOut(); setUser(null); }
 
+  function openProfile() {
+    setProfileNameInput(profileName);
+    setProfileBioInput(String(user?.user_metadata?.bio || ""));
+    setMessage("");
+    setModal("profile");
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    const cleanName = profileNameInput.trim();
+    if (cleanName.length < 2 || cleanName.length > 60) { setMessage("Your display name must be between 2 and 60 characters."); return; }
+    if (profileBioInput.length > 160) { setMessage("Your bio must be 160 characters or fewer."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const { data, error } = await supabase.auth.updateUser({ data: { ...user.user_metadata, full_name: cleanName, bio: profileBioInput.trim() } });
+      if (error) throw error;
+      setUser(data.user);
+      setMessage("Your profile has been updated.");
+      setModal(null);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Your profile could not be saved. Please try again.");
+    } finally { setBusy(false); }
+  }
+
   async function deleteAccount() {
     if (!supabase || !user) return;
     if (deleteConfirmation !== "DELETE") { setMessage("Type DELETE exactly to confirm."); return; }
@@ -94,7 +121,7 @@ export default function Home() {
     <nav className="nav wrap">
       <a className="brand" href="#"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="17" cy="17" r="12" stroke="currentColor" strokeWidth="1.7"/><path d="M5.5 17h23M17 5c3.1 3.3 4.7 7.3 4.7 12S20.1 25.7 17 29M17 5c-3.1 3.3-4.7 7.3-4.7 12S13.9 25.7 17 29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="17" cy="17" r="3" fill="#c7f36b"/><path d="M17 2.8v3.1M31.2 17h-3.1M17 31.2v-3.1M2.8 17h3.1" stroke="#c7f36b" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span>BRASSAY <b>CONNECT</b></span></a>
       <div className="nav-actions">
-        {user ? <><div className="account-chip" title={profileName}>{profileAvatar ? <img src={profileAvatar} alt="" referrerPolicy="no-referrer" /> : <span className="account-initial">{profileName.slice(0,1).toUpperCase()}</span>}<span className="account-details"><b>{profileName}</b></span></div><button className="btn btn-quiet" onClick={() => setModal("listing")}>Add listing</button><button className="btn btn-outline" onClick={() => {setModal("delete");setDeleteConfirmation("");setMessage("");}}>Delete account</button><button className="btn btn-outline" onClick={signOut}>Sign out</button></> : <><button className="btn btn-dark" onClick={() => {setModal("signin");setMessage("");}}>Continue with Google</button></>}
+        {user ? <><div className="account-chip" title={profileName}>{profileAvatar ? <img src={profileAvatar} alt="" referrerPolicy="no-referrer" /> : <span className="account-initial">{profileName.slice(0,1).toUpperCase()}</span>}<span className="account-details"><b>{profileName}</b></span></div><button className="btn btn-quiet" onClick={openProfile}>Edit profile</button><button className="btn btn-quiet" onClick={() => setModal("listing")}>Add listing</button><button className="btn btn-outline" onClick={() => {setModal("delete");setDeleteConfirmation("");setMessage("");}}>Delete account</button><button className="btn btn-outline" onClick={signOut}>Sign out</button></> : <><button className="btn btn-dark" onClick={() => {setModal("signin");setMessage("");}}>Continue with Google</button></>}
       </div>
     </nav>
 
@@ -128,7 +155,7 @@ export default function Home() {
     <footer className="wrap footer"><a className="brand" href="#"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="17" cy="17" r="12" stroke="currentColor" strokeWidth="1.7"/><path d="M5.5 17h23M17 5c3.1 3.3 4.7 7.3 4.7 12S20.1 25.7 17 29M17 5c-3.1 3.3-4.7 7.3-4.7 12S13.9 25.7 17 29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="17" cy="17" r="3" fill="#c7f36b"/><path d="M17 2.8v3.1M31.2 17h-3.1M17 31.2v-3.1M2.8 17h3.1" stroke="#c7f36b" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span>BRASSAY <b>CONNECT</b></span></a><span>© {new Date().getFullYear()} BRASSAY STUDIOS. Built for a connected world.</span><span className="flex gap-4"><a href="/legal">Legal Center</a><a href="/legal#connect-privacy">Privacy</a></span><span>LOCAL ROOTS. GLOBAL REACH.</span></footer>
 
     {modal && <div className="modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) setModal(null);}}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="modal-close" onClick={() => setModal(null)} aria-label="Close">×</button>
-      {modal === "delete" ? <><div className="eyebrow dark-eyebrow">ACCOUNT SETTINGS</div><h2 id="modal-title">Delete your account?</h2><p className="modal-intro">This permanently removes your BRASSAY CONNECT login, profile and listings linked to your account. This cannot be undone.</p><form className="auth-form" onSubmit={e => { e.preventDefault(); void deleteAccount(); }}><label>Type DELETE to confirm<input value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} required autoComplete="off" placeholder="DELETE" /></label><button className="btn btn-dark submit-btn" disabled={busy || deleteConfirmation !== "DELETE"}>{busy ? "Deleting account..." : "Permanently delete account"}</button><button type="button" className="btn btn-quiet submit-btn" onClick={() => setModal(null)} disabled={busy}>Cancel</button></form></> : modal === "listing" ? <><div className="eyebrow dark-eyebrow">GROW YOUR REACH</div><h2 id="modal-title">Add a listing</h2><p className="modal-intro">Your listing will be reviewed before it appears publicly.</p><form onSubmit={handleListing} className="auth-form"><label>Listing name<input name="name" required placeholder="Your business or service name"/></label><label>Type<select name="listing_type"><option value="business">Business</option><option value="service">Service</option><option value="professional">Professional</option></select></label><label>Category<input name="category" required placeholder="e.g. Construction, Design, Catering"/></label><div className="form-row"><label>City<input name="city" required placeholder="City"/></label><label>Country<input name="country" required placeholder="Country"/></label></div><label>Description<textarea name="description" required rows={3} placeholder="Tell people what you offer"/></label><button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Submitting..." : "Submit for review"}</button></form></> :
+      {modal === "profile" ? <><div className="eyebrow dark-eyebrow">YOUR ACCOUNT</div><h2 id="modal-title">Edit your profile.</h2><p className="modal-intro">Choose the name people see on BRASSAY CONNECT and add a short introduction. Your sign-in email stays private.</p><form className="auth-form" onSubmit={saveProfile}><label>Display name<input value={profileNameInput} onChange={e => setProfileNameInput(e.target.value)} required minLength={2} maxLength={60} placeholder="Your name" /></label><label>About you <span className="field-hint">Optional · 160 characters maximum</span><textarea value={profileBioInput} onChange={e => setProfileBioInput(e.target.value)} maxLength={160} rows={4} placeholder="Tell the community a little about yourself" /></label><button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Saving profile..." : "Save profile"}</button><button type="button" className="btn btn-quiet submit-btn" onClick={() => setModal(null)} disabled={busy}>Cancel</button></form></> : modal === "delete" ? <><div className="eyebrow dark-eyebrow">ACCOUNT SETTINGS</div><h2 id="modal-title">Delete your account?</h2><p className="modal-intro">This permanently removes your BRASSAY CONNECT login, profile and listings linked to your account. This cannot be undone.</p><form className="auth-form" onSubmit={e => { e.preventDefault(); void deleteAccount(); }}><label>Type DELETE to confirm<input value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} required autoComplete="off" placeholder="DELETE" /></label><button className="btn btn-dark submit-btn" disabled={busy || deleteConfirmation !== "DELETE"}>{busy ? "Deleting account..." : "Permanently delete account"}</button><button type="button" className="btn btn-quiet submit-btn" onClick={() => setModal(null)} disabled={busy}>Cancel</button></form></> : modal === "listing" ? <><div className="eyebrow dark-eyebrow">GROW YOUR REACH</div><h2 id="modal-title">Add a listing</h2><p className="modal-intro">Your listing will be reviewed before it appears publicly.</p><form onSubmit={handleListing} className="auth-form"><label>Listing name<input name="name" required placeholder="Your business or service name"/></label><label>Type<select name="listing_type"><option value="business">Business</option><option value="service">Service</option><option value="professional">Professional</option></select></label><label>Category<input name="category" required placeholder="e.g. Construction, Design, Catering"/></label><div className="form-row"><label>City<input name="city" required placeholder="City"/></label><label>Country<input name="country" required placeholder="Country"/></label></div><label>Description<textarea name="description" required rows={3} placeholder="Tell people what you offer"/></label><button className="btn btn-dark submit-btn" disabled={busy}>{busy ? "Submitting..." : "Submit for review"}</button></form></> :
       <><div className="eyebrow dark-eyebrow">SECURE SIGN IN</div><h2 id="modal-title">Connect with Google.</h2><p className="modal-intro">Use your Google account to securely join BRASSAY CONNECT. Your account is created automatically the first time you continue.</p><div className="auth-form"><button type="button" className="google-btn" onClick={handleGoogleSignIn} disabled={busy}>
           <svg aria-hidden="true" viewBox="0 0 48 48" width="19" height="19"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.88 13.72 17.45 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.13 7.13-10.21 7.13-17.58Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.27 2.27-6.55 0-12.12-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
           {busy ? "Connecting..." : "Continue with Google"}
