@@ -273,7 +273,7 @@ export default function Home() {
   }
 
 
-  return <main>
+  return <main className={!appLockReady || appLocked ? "app-locked" : ""}>
     <nav className="nav wrap">
       <a className="brand" href="#"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="17" cy="17" r="12" stroke="currentColor" strokeWidth="1.7"/><path d="M5.5 17h23M17 5c3.1 3.3 4.7 7.3 4.7 12S20.1 25.7 17 29M17 5c-3.1 3.3-4.7 7.3-4.7 12S13.9 25.7 17 29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="17" cy="17" r="3" fill="#c7f36b"/><path d="M17 2.8v3.1M31.2 17h-3.1M17 31.2v-3.1M2.8 17h3.1" stroke="#c7f36b" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span>BRASSAY <b>CONNECT</b></span></a>
       <div className="nav-actions">
