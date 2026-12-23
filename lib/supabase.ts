@@ -13,6 +13,7 @@ export function getSupabase() {
         // The callback page exchanges the authorization code explicitly.
         // Disable automatic URL parsing so it cannot consume the code first.
         detectSessionInUrl: false,
+        experimental: { passkey: true },
       },
     });
   }
