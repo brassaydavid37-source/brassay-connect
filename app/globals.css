@@ -62,3 +62,15 @@
 .settings-toggle small{font-size:12px;line-height:1.4;color:#77786f}
 .settings-toggle input{width:20px;height:20px;accent-color:#20211b;flex:0 0 auto}
 .settings-note{font-size:11px;line-height:1.5;color:#77786f;margin:2px 0 0}
+
+
+/* Account security and profile controls */
+.settings-link{display:inline-block;color:#536d31;font-size:12px;font-weight:700;text-decoration:none;margin:8px 0 12px}
+.settings-link:hover{text-decoration:underline}
+.profile-preview{display:flex;align-items:center;gap:13px;padding:14px;background:#f0f3eb;border:1px solid #e1e7da;border-radius:12px;margin-bottom:16px}
+.profile-preview img,.profile-preview>span{width:48px;height:48px;flex:none;border-radius:50%;object-fit:cover}
+.profile-preview>span{display:grid;place-items:center;background:#dfe8d2;color:#40532c;font-weight:800;font-size:18px}
+.profile-preview div{display:grid;gap:4px;min-width:0}
+.profile-preview b{font-size:13px;color:var(--ink)}
+.profile-preview small,.character-count{font-size:11px;color:var(--muted)}
+.character-count{text-align:right;margin-top:-9px}
