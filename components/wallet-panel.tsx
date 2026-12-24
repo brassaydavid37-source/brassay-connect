@@ -130,44 +130,28 @@ export default function WalletPanel({ onClose }: Props) {
 
         <div style={{ marginTop:22, borderTop:"1px solid #e9edf0", paddingTop:18 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
-            <h3 style={{ fontSize:15, margin:0 }}>All payment methods</h3>
-            <span style={{ fontSize:10, fontWeight:800, color:"#8b6a2d", background:"#fff4df", padding:"6px 9px", borderRadius:99 }}>Setup required</span>
+            <h3 style={{ fontSize:15, margin:0 }}>Payment provider</h3>
+            <span style={{ fontSize:10, fontWeight:800, color:"#8b6a2d", background:"#fff4df", padding:"6px 9px", borderRadius:99 }}>Merchant setup required</span>
           </div>
-          <p style={{ margin:"8px 0 14px", color:"#7c8795", fontSize:12, lineHeight:1.55 }}>Choose a provider to view what BRASSAY needs before secure payments can be activated. Nothing is connected or charged from this screen.</p>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,minmax(0,1fr))", gap:9 }}>
-            {[
-              { name:"Vault Web Wallet", group:"Wallet connection", detail:"Official Vault wallet connection/API and supported callback or deep-link flow." },
-              { name:"NardoPay", group:"Local payment gateway", detail:"NardoPay merchant/API access, callback URL and server-side payment verification." },
-              { name:"Mobile Money", group:"Mobile payments", detail:"A supported mobile-money provider, merchant approval and verified payment API." },
-              { name:"Bank Transfer", group:"Bank payments", detail:"A supported bank or payment processor with transaction verification or reconciliation." },
-              { name:"Bank Cards", group:"Card payments", detail:"A PCI-compliant card processor and its hosted checkout or tokenized payment flow." },
-              { name:"Cryptocurrency", group:"Digital assets", detail:"A trusted wallet/payment provider, supported networks and verified transaction monitoring." }
-            ].map(method => (
-              <div key={method.name} style={{ minWidth:0, border:"1px solid #e5eaee", borderRadius:13, padding:12, background:"#fff" }}>
-                <div style={{ fontSize:12, fontWeight:800, color:"#26364a" }}>{method.name}</div>
-                <div style={{ marginTop:4, fontSize:10, color:"#8993a0" }}>{method.group}</div>
-                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:7, marginTop:12 }}>
-                  <span style={{ fontSize:10, color:"#8b6a2d", fontWeight:800 }}>Not connected</span>
-                  <button type="button" onClick={() => setSetupMethod(method.name)} style={{ border:0, borderRadius:99, background:"#eaf3f4", color:"#176d7a", padding:"8px 10px", fontSize:10, fontWeight:800, cursor:"pointer" }}>View setup</button>
-                </div>
+          <p style={{ margin:"8px 0 14px", color:"#7c8795", fontSize:12, lineHeight:1.55 }}>BRASSAY CONNECT is preparing a secure Flot payment integration. Payments remain disabled until Flot approves the BRASSAY merchant account and issues the required credentials.</p>
+          <div style={{ border:"1px solid #d9e9eb", borderRadius:15, padding:15, background:"#f7fbfb" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <div aria-hidden="true" style={{ width:44, height:44, borderRadius:12, background:"#e3f3f4", color:"#167f91", display:"grid", placeItems:"center", fontWeight:900, fontSize:20 }}>F</div>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ fontSize:14, fontWeight:850, color:"#17233d" }}>Flot payments</div>
+                <div style={{ marginTop:4, fontSize:11, color:"#7c8795" }}>Flot app · Cards · Mobile money · Payment links</div>
               </div>
-            ))}
+              <span style={{ fontSize:10, color:"#8b6a2d", fontWeight:800 }}>Not connected</span>
+            </div>
+            <button type="button" onClick={() => setSetupMethod("Flot")} style={{ width:"100%", marginTop:14, border:0, borderRadius:99, background:"#17233d", color:"#fff", padding:"12px 14px", fontSize:12, fontWeight:800, cursor:"pointer" }}>View Flot connection requirements</button>
           </div>
-          {setupMethod && <div role="dialog" aria-modal="true" aria-label={setupMethod + " setup requirements"} style={{ position:"fixed", inset:0, zIndex:1100, background:"rgba(8,15,27,.62)", display:"grid", placeItems:"center", padding:18 }}>
+          {setupMethod && <div role="dialog" aria-modal="true" aria-label="Flot setup requirements" style={{ position:"fixed", inset:0, zIndex:1100, background:"rgba(8,15,27,.62)", display:"grid", placeItems:"center", padding:18 }}>
             <div style={{ width:"min(100%,430px)", background:"#fff", color:"#17233d", borderRadius:18, padding:22, boxShadow:"0 20px 70px rgba(0,0,0,.25)" }}>
               <div style={{ fontSize:10, letterSpacing:1.5, fontWeight:800, color:"#748093" }}>BRASSAY PAYMENT SETUP</div>
-              <h3 style={{ fontSize:21, margin:"8px 0 10px" }}>{setupMethod}</h3>
-              <p style={{ fontSize:12, color:"#667386", lineHeight:1.65, margin:"0 0 13px" }}>
-                {setupMethod === "Vault Web Wallet" ? "To connect Vault, BRASSAY needs the official Vault website or developer documentation and its supported wallet connection method." :
-                 setupMethod === "NardoPay" ? "To activate NardoPay, BRASSAY needs merchant API access, server-side credentials and the provider's payment verification/callback instructions." :
-                 setupMethod === "Mobile Money" ? "To activate mobile money, BRASSAY needs a supported provider's merchant account, API documentation and payment verification process." :
-                 setupMethod === "Bank Transfer" ? "To activate bank transfers, BRASSAY needs a supported bank or licensed payment processor and a reliable way to verify incoming transfers." :
-                 setupMethod === "Bank Cards" ? "To activate card payments, BRASSAY needs a supported PCI-compliant processor. Card details must be collected only by the processor's secure checkout." :
-                 "To activate crypto payments, BRASSAY needs a reputable payment provider, supported blockchain networks and server-side transaction confirmation."}
-              </p>
-              <div style={{ padding:12, borderRadius:10, background:"#fff5e5", color:"#75531c", fontSize:11, lineHeight:1.55 }}>
-                Status: Not connected. Do not enter passwords, PINs, private keys, recovery phrases or API secrets in this wallet screen.
-              </div>
+              <h3 style={{ fontSize:21, margin:"8px 0 10px" }}>Connect Flot</h3>
+              <p style={{ fontSize:12, color:"#667386", lineHeight:1.65, margin:"0 0 13px" }}>To activate live payments, BRASSAY needs a Flot merchant account, Merchant ID, RSA-4096 private key stored securely on the server, and webhook username/password. Flot must register BRASSAY's public key and webhook URL and assign the destination wallet.</p>
+              <div style={{ padding:12, borderRadius:10, background:"#fff5e5", color:"#75531c", fontSize:11, lineHeight:1.55 }}>Status: Awaiting Flot merchant onboarding and credentials. Never enter wallet PINs, passwords, private keys or API secrets in this screen. Deposits, withdrawals and transfers remain disabled.</div>
+              <a href="https://flotme.ai/docs/flot-merchant-integration-guide.html" target="_blank" rel="noopener noreferrer" style={{ display:"block", marginTop:13, color:"#176d7a", fontSize:12, fontWeight:800 }}>Open Flot Merchant Integration Guide ↗</a>
               <button type="button" onClick={() => setSetupMethod(null)} style={{ width:"100%", marginTop:15, minHeight:44, border:0, borderRadius:99, background:"#17233d", color:"#fff", fontSize:12, fontWeight:800, cursor:"pointer" }}>Close</button>
             </div>
           </div>}
@@ -185,7 +169,7 @@ export default function WalletPanel({ onClose }: Props) {
         </div>
 
         <div style={{ marginTop:18, padding:13, borderRadius:12, background:"#fff5e5", color:"#75531c", fontSize:11, lineHeight:1.55 }}>
-          Security: Vault, NardoPay, bank, card and crypto payments are not connected yet. Never share your card PIN, banking password, crypto private key or wallet recovery phrase. Deposits, withdrawals and transfers remain disabled until verified payment and custody services are connected.
+          Security: Flot payments are awaiting merchant approval and secure server credentials. Never share your card PIN, banking password, crypto private key or wallet recovery phrase. Deposits, withdrawals and transfers remain disabled until verified payment and custody services are connected.
         </div>
       </section>
     </div>
