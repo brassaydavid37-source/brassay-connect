@@ -8,6 +8,8 @@ type Listing = { id: string; name: string; category: string; city: string; count
 export default function Home() {
   const [query, setQuery] = useState("");
   const [listings, setListings] = useState<Listing[]>([]);
+  const [listingsLoading, setListingsLoading] = useState(true);
+  const [listingsError, setListingsError] = useState("");
   const [modal, setModal] = useState<"signin" | "listing" | "delete" | "profile" | "settings" | null>(null);
   const [role, setRole] = useState("customer");
   const [message, setMessage] = useState("");
@@ -43,8 +45,22 @@ export default function Home() {
       const prefs = nextUser?.user_metadata?.brassay_preferences || {};
       setSettingsPrefs({ emailUpdates: prefs.emailUpdates ?? false, productNews: prefs.productNews ?? false, profileDiscoverable: prefs.profileDiscoverable ?? true, showEmailPublicly: false });
     });
+    setListingsLoading(true);
+    setListingsError("");
     supabase.from("listings").select("id,name:title,category,city,country,description,listing_type").eq("status", "approved").order("created_at", { ascending: false }).limit(60)
-      .then(({ data }) => { if (data?.length) setListings(data as Listing[]); });
+      .then(({ data, error }) => {
+        if (error) {
+          setListings([]);
+          setListingsError("We couldn't load the directory right now. Please refresh and try again.");
+          return;
+        }
+        setListings((data ?? []) as Listing[]);
+      })
+      .catch(() => {
+        setListings([]);
+        setListingsError("We couldn't connect to the directory. Please check your connection and try again.");
+      })
+      .finally(() => setListingsLoading(false));
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -316,10 +332,12 @@ export default function Home() {
         <div className="search-input"><span>⌕</span><input aria-label="Search directory" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search business, service, category, city or country..." /></div>
         <select aria-label="Filter category" value={category} onChange={e => setCategory(e.target.value)}>{categories.map(item => <option key={item}>{item}</option>)}</select>
       </div>
-      <div className="results-line"><span>{filtered.length} {filtered.length === 1 ? "result" : "results"}</span><span>Showing approved public listings</span></div>
+      <div className="results-line"><span>{listingsLoading ? "Loading listings..." : listingsError ? "Directory unavailable" : `${filtered.length} ${filtered.length === 1 ? "result" : "results"}`}</span><span>Showing approved public listings</span></div>
       <div className="listing-grid">
         {filtered.map((item, index) => <article className="listing-card" key={item.id}><div className={`card-art art-${index % 3}`}><span>{item.listing_type === "business" ? "BUSINESS" : item.listing_type === "professional" ? "PROFESSIONAL" : "SERVICE"}</span><b>{item.name.slice(0,1).toUpperCase()}</b></div><div className="card-body"><div className="card-category">{item.category}</div><h3>{item.name}</h3><p>{item.description}</p><div className="card-location">⌖ {item.city}, {item.country}</div></div></article>)}
-        {filtered.length === 0 && <div className="empty-state"><div>⌕</div><h3>No matches yet</h3><p>Try another search or category. New listings are being added around the world.</p></div>}
+        {listingsLoading && <div className="empty-state" role="status"><div>⌕</div><h3>Loading the directory</h3><p>Finding approved businesses and services...</p></div>}
+        {!listingsLoading && listingsError && <div className="empty-state" role="alert"><div>!</div><h3>We couldn't load the directory</h3><p>{listingsError}</p><button className="btn btn-dark" type="button" onClick={() => window.location.reload()}>Try again</button></div>}
+        {!listingsLoading && !listingsError && filtered.length === 0 && <div className="empty-state"><div>⌕</div><h3>No approved listings yet</h3><p>There are no public listings to show right now. Submit a business or service listing; it will appear here after review and approval.</p></div>}
       </div>
     </section>
 
