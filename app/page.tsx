@@ -334,11 +334,12 @@ export default function Home() {
 
 
   return <main className={!appLockReady || appLocked ? "app-locked" : ""}>
-    {appLockReady && appLocked && <div className="app-lock-screen">
+    {(!appLockReady || appLocked) && <div className="app-lock-screen">
       <section className="app-lock-card" role="dialog" aria-modal="true" aria-labelledby="app-lock-title">
         <div className="eyebrow dark-eyebrow">BRASSAY CONNECT SECURITY</div>
         <h2 id="app-lock-title">App locked.</h2>
-        <p>Enter your six-digit device PIN to continue.</p>
+        {appLockReady ? <p>Enter your six-digit device PIN to continue.</p> : <p role="status">Checking this device's app lock...</p>}
+        {appLockReady && <>
         <form className="auth-form" onSubmit={event => { event.preventDefault(); void unlockApp(); }}>
           <label htmlFor="app-unlock-pin">Six-digit PIN</label>
           <input id="app-unlock-pin" value={unlockPin} onChange={event => setUnlockPin(event.target.value.replace(/\\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="current-password" type="password" maxLength={6} placeholder="••••••" />
@@ -347,6 +348,7 @@ export default function Home() {
         {message && <div className="form-message" role="status">{message}</div>}
         <button type="button" className="btn btn-quiet submit-btn" onClick={disableAppLock}>Reset device app lock</button>
         <p className="settings-note">Resetting this on-device lock does not delete your BRASSAY CONNECT account or sign you in.</p>
+        </>}
       </section>
     </div>}
     <nav className="nav wrap">
