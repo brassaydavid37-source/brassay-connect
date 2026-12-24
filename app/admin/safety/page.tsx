@@ -52,7 +52,13 @@ export default function AdminSafetyPage() {
     }
     setLoading(true);
     try {
-      // Refresh once so newly assigned app_metadata permissions reach the JWT.
+      const { data: currentSession, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!currentSession.session) {
+        setAccess("signed-out");
+        return;
+      }
+      // Refresh so newly assigned app_metadata permissions reach the access token.
       const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
       if (refreshError) throw refreshError;
       let user = refreshed.user;
