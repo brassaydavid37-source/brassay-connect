@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Props = { onClose: () => void };
@@ -176,8 +177,15 @@ export default function WalletPanel({ onClose }: Props) {
           <h3 style={{ fontSize:15, margin:"0 0 10px" }}>Recent transactions</h3>
           <div style={{ padding:"18px 14px", textAlign:"center", borderRadius:13, background:"#f5f7f8", color:"#87919e", fontSize:12 }}>No transactions yet</div>
         </div>
+        <div style={{ marginTop:18, border:"1px solid #e4eaee", borderRadius:15, padding:15 }}>
+          <div style={{ fontSize:10, letterSpacing:1.4, fontWeight:800, color:"#748093" }}>BRASSAY TRUST &amp; SAFETY</div>
+          <h3 style={{ fontSize:16, margin:"7px 0 5px" }}>Need help with a payment?</h3>
+          <p style={{ margin:"0 0 12px", color:"#718091", fontSize:12, lineHeight:1.55 }}>Report a suspected scam, fake payment request or account concern. Keep your provider receipt and transaction reference. BRASSAY cannot reverse a payment made through another provider.</p>
+          <Link href="/trust-safety" style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:44, borderRadius:99, background:"#17233d", color:"#fff", textDecoration:"none", fontSize:12, fontWeight:800 }}>Report a problem securely ↗</Link>
+        </div>
+
         <div style={{ marginTop:18, padding:13, borderRadius:12, background:"#fff5e5", color:"#75531c", fontSize:11, lineHeight:1.55 }}>
-          Security: Never share your card PIN, banking password, crypto private key or wallet recovery phrase. Deposits, withdrawals and transfers remain disabled until verified payment and custody services are connected.
+          Security: Vault, NardoPay, bank, card and crypto payments are not connected yet. Never share your card PIN, banking password, crypto private key or wallet recovery phrase. Deposits, withdrawals and transfers remain disabled until verified payment and custody services are connected.
         </div>
       </section>
     </div>
