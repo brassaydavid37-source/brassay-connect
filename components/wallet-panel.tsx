@@ -123,7 +123,7 @@ export default function WalletPanel({ onClose }: Props) {
             {cryptoAssets.map((asset,index) => <div key={asset.code} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 13px", borderTop:index ? "1px solid #edf0f2" : 0 }}>
               <div aria-hidden="true" style={{ width:37, height:37, display:"grid", placeItems:"center", borderRadius:50, background:asset.color, color:"#fff", fontSize:17, fontWeight:800 }}>{asset.symbol}</div>
               <div style={{ flex:1, minWidth:0 }}><div style={{ fontWeight:800, fontSize:13 }}>{asset.name}</div><div style={{ color:"#8993a0", fontSize:11 }}>{asset.code}</div></div>
-              <span style={{ color:"#8993a0", fontSize:11, fontWeight:700 }}>Not connected</span>
+              <span style={{ color:"#8993a0", fontSize:11, fontWeight:700 }}>Awaiting setup</span>
             </div>)}
           </div>
         </div>}
@@ -139,7 +139,7 @@ export default function WalletPanel({ onClose }: Props) {
               <div aria-hidden="true" style={{ width:44, height:44, borderRadius:12, background:"#e3f3f4", color:"#167f91", display:"grid", placeItems:"center", fontWeight:900, fontSize:20 }}>F</div>
               <div style={{ flex:1, minWidth:0 }}>
                 <div style={{ fontSize:14, fontWeight:850, color:"#17233d" }}>Flot payments</div>
-                <div style={{ marginTop:4, fontSize:11, color:"#7c8795" }}>Flot app · Cards · Mobile money · Payment links</div>
+                <div style={{ marginTop:4, fontSize:11, color:"#7c8795" }}>Flot app · optional card payments · payment links</div>
               </div>
               <span style={{ fontSize:10, color:"#8b6a2d", fontWeight:800 }}>Not connected</span>
             </div>
@@ -149,7 +149,7 @@ export default function WalletPanel({ onClose }: Props) {
             <div style={{ width:"min(100%,430px)", background:"#fff", color:"#17233d", borderRadius:18, padding:22, boxShadow:"0 20px 70px rgba(0,0,0,.25)" }}>
               <div style={{ fontSize:10, letterSpacing:1.5, fontWeight:800, color:"#748093" }}>BRASSAY PAYMENT SETUP</div>
               <h3 style={{ fontSize:21, margin:"8px 0 10px" }}>Connect Flot</h3>
-              <p style={{ fontSize:12, color:"#667386", lineHeight:1.65, margin:"0 0 13px" }}>To activate live payments, BRASSAY needs a Flot merchant account, Merchant ID, RSA-4096 private key stored securely on the server, and webhook username/password. Flot must register BRASSAY's public key and webhook URL and assign the destination wallet.</p>
+              <p style={{ fontSize:12, color:"#667386", lineHeight:1.65, margin:"0 0 13px" }}>To activate live payments, BRASSAY needs a Flot merchant account, Merchant ID, RSA-4096 private key stored securely in Supabase Edge Function Secrets, and webhook username/password. Flot must register BRASSAY's public key and webhook URL and assign the destination wallet. The BRASSAY webhook endpoint is https://heiyzdimaasrmqezgmjn.supabase.co/functions/v1/flot-webhook.</p>
               <div style={{ padding:12, borderRadius:10, background:"#fff5e5", color:"#75531c", fontSize:11, lineHeight:1.55 }}>Status: Awaiting Flot merchant onboarding and credentials. Never enter wallet PINs, passwords, private keys or API secrets in this screen. Deposits, withdrawals and transfers remain disabled.</div>
               <a href="https://flotme.ai/docs/flot-merchant-integration-guide.html" target="_blank" rel="noopener noreferrer" style={{ display:"block", marginTop:13, color:"#176d7a", fontSize:12, fontWeight:800 }}>Open Flot Merchant Integration Guide ↗</a>
               <button type="button" onClick={() => setSetupMethod(null)} style={{ width:"100%", marginTop:15, minHeight:44, border:0, borderRadius:99, background:"#17233d", color:"#fff", fontSize:12, fontWeight:800, cursor:"pointer" }}>Close</button>
