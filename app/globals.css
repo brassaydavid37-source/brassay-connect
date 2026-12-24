@@ -111,3 +111,18 @@
 .trust-footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding-top:24px;font-size:11px;color:#7a857b}
 .trust-footer a{color:#526a32;font-weight:800;text-decoration:none}
 @media(max-width:620px){.trust-top{height:auto;min-height:68px;padding:14px 18px}.trust-hero{padding:62px 20px}.trust-content{padding:58px 18px}.trust-grid{grid-template-columns:1fr}.trust-card{min-height:0}.trust-footer{display:grid}}
+
+
+.trust-report{margin:28px 0 20px;padding:clamp(22px,4vw,38px);background:#fff;border:1px solid #e4e8df;border-radius:18px}
+.trust-report h2{font-family:Manrope,sans-serif;font-size:clamp(30px,5vw,44px);letter-spacing:-.055em;margin:10px 0}
+.trust-report>p{max-width:700px;color:#68736d;font-size:13px;line-height:1.75}
+.trust-report-form{display:grid;gap:15px;margin-top:22px}
+.trust-report-form label{display:grid;gap:7px;color:#27352c;font-size:12px;font-weight:750}
+.trust-report-form input,.trust-report-form select,.trust-report-form textarea{width:100%;min-height:46px;border:1px solid #dce2d8;border-radius:9px;background:#fbfcf9;padding:12px 13px;color:#17221d;font:inherit;font-size:13px;outline:none}
+.trust-report-form textarea{resize:vertical;min-height:130px}
+.trust-report-form input:focus,.trust-report-form select:focus,.trust-report-form textarea:focus{border-color:#82965f;box-shadow:0 0 0 3px #82965f20}
+.trust-report-form button{justify-self:start;border:0;border-radius:999px;background:#17231d;color:#fff;padding:14px 22px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.trust-report-form button:disabled{opacity:.6;cursor:wait}
+.trust-report-feedback{margin:0;padding:12px 14px;border-radius:9px;background:#edf1e4;color:#314426;font-size:13px;line-height:1.6}
+.trust-report-form small{color:#778178;font-size:11px;line-height:1.7}
+@media(max-width:620px){.trust-report{padding:22px 17px}.trust-report-form button{width:100%}}
