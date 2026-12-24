@@ -136,7 +136,7 @@ export default function WalletPanel({ onClose }: Props) {
           <p style={{ margin:"8px 0 14px", color:"#7c8795", fontSize:12, lineHeight:1.55 }}>Choose a provider to view what BRASSAY needs before secure payments can be activated. Nothing is connected or charged from this screen.</p>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(2,minmax(0,1fr))", gap:9 }}>
             {[
-              { name:"Vault Web Wallet", group:"Wallet connection", detail:"Official Vault wallet connection/API and supported callback or deep-link flow." },
+              { name:"Vult Web Wallet", group:"Wallet connection", detail:"Official Vult wallet connection/API and supported callback or deep-link flow." },
               { name:"NardoPay", group:"Local payment gateway", detail:"NardoPay merchant/API access, callback URL and server-side payment verification." },
               { name:"Mobile Money", group:"Mobile payments", detail:"A supported mobile-money provider, merchant approval and verified payment API." },
               { name:"Bank Transfer", group:"Bank payments", detail:"A supported bank or payment processor with transaction verification or reconciliation." },
@@ -158,7 +158,7 @@ export default function WalletPanel({ onClose }: Props) {
               <div style={{ fontSize:10, letterSpacing:1.5, fontWeight:800, color:"#748093" }}>BRASSAY PAYMENT SETUP</div>
               <h3 style={{ fontSize:21, margin:"8px 0 10px" }}>{setupMethod}</h3>
               <p style={{ fontSize:12, color:"#667386", lineHeight:1.65, margin:"0 0 13px" }}>
-                {setupMethod === "Vault Web Wallet" ? "To connect Vault, BRASSAY needs the official Vault website or developer documentation and its supported wallet connection method." :
+                {setupMethod === "Vult Web Wallet" ? "To connect Vault, BRASSAY needs the official Vault website or developer documentation and its supported wallet connection method." :
                  setupMethod === "NardoPay" ? "To activate NardoPay, BRASSAY needs merchant API access, server-side credentials and the provider's payment verification/callback instructions." :
                  setupMethod === "Mobile Money" ? "To activate mobile money, BRASSAY needs a supported provider's merchant account, API documentation and payment verification process." :
                  setupMethod === "Bank Transfer" ? "To activate bank transfers, BRASSAY needs a supported bank or licensed payment processor and a reliable way to verify incoming transfers." :
@@ -185,7 +185,7 @@ export default function WalletPanel({ onClose }: Props) {
         </div>
 
         <div style={{ marginTop:18, padding:13, borderRadius:12, background:"#fff5e5", color:"#75531c", fontSize:11, lineHeight:1.55 }}>
-          Security: Vault, NardoPay, bank, card and crypto payments are not connected yet. Never share your card PIN, banking password, crypto private key or wallet recovery phrase. Deposits, withdrawals and transfers remain disabled until verified payment and custody services are connected.
+          Security: Vult, NardoPay, bank, card and crypto payments are not connected yet. Never share your card PIN, banking password, crypto private key or wallet recovery phrase. Deposits, withdrawals and transfers remain disabled until verified payment and custody services are connected.
         </div>
       </section>
     </div>
