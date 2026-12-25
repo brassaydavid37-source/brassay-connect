@@ -29,7 +29,7 @@ export default function AuthCallback() {
       if (!code) {
         const { data, error } = await supabase.auth.getSession();
         if (!error && data.session) {
-          window.location.replace("/");
+          window.location.replace("https://brassay-connect-worldwide-brassay.vercel.app/");
           return;
         }
         if (active) setMessage("No active sign-in code was found. Please start Google sign-in again from the BRASSAY CONNECT home page.");
@@ -42,7 +42,7 @@ export default function AuthCallback() {
         return;
       }
 
-      window.location.replace("/");
+      window.location.replace("https://brassay-connect-worldwide-brassay.vercel.app/");
     }
 
     void completeSignIn();
