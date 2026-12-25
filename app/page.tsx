@@ -48,19 +48,22 @@ export default function Home() {
     setListingsLoading(true);
     setListingsError("");
     supabase.from("listings").select("id,name:title,category,city,country,description,listing_type").eq("status", "approved").order("created_at", { ascending: false }).limit(60)
-      .then(({ data, error }) => {
-        if (error) {
+      .then(
+        ({ data, error }) => {
+          if (error) {
+            setListings([]);
+            setListingsError("We couldn't load the directory right now. Please refresh and try again.");
+          } else {
+            setListings((data ?? []) as Listing[]);
+          }
+          setListingsLoading(false);
+        },
+        () => {
           setListings([]);
-          setListingsError("We couldn't load the directory right now. Please refresh and try again.");
-          return;
+          setListingsError("We couldn't connect to the directory. Please check your connection and try again.");
+          setListingsLoading(false);
         }
-        setListings((data ?? []) as Listing[]);
-      })
-      .catch(() => {
-        setListings([]);
-        setListingsError("We couldn't connect to the directory. Please check your connection and try again.");
-      })
-      .finally(() => setListingsLoading(false));
+      );
     return () => listener.subscription.unsubscribe();
   }, []);
 
