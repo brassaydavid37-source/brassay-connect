@@ -145,11 +145,18 @@ export default function Home() {
     if (!supabase) { setMessage("Authentication is not connected yet. Check the Supabase URL and publishable/anon key in Vercel."); return; }
     setBusy(true); setMessage("");
     try {
+      const { data: existing, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (existing.session) {
+        setUser(existing.session.user);
+        setModal(null);
+        setBusy(false);
+        return;
+      }
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-          queryParams: { access_type: "offline", prompt: "select_account" },
+          redirectTo: "https://brassay-connect-worldwide-brassay.vercel.app/auth/callback",
         },
       });
       if (error) throw error;
